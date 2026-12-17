@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-10T00:03:12.500392+00:00",
+  "timestamp": "2026-12-17T00:02:32.041947+00:00",
   "repo": "oauth-wg/oauth-identity-assertion-authz-grant",
   "labels": [
     {
@@ -3774,9 +3774,24 @@
       "labels": [],
       "body": "### Summary\n\n- Proposes [ `draft-liu-oauth-delegation-chaining-00`](https://datatracker.ietf.org/doc/html/draft-liu-oauth-delegation-chaining-00) as a profile to address the gap described in Section [4.3](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3) of ID-JAG:\n\n> This specification does not define normative processing requirements for actor_token or whether an act claim is included in the issued ID-JAG. Future profiles or extensions MAY define how actor_token is validated, how it influences policy evaluation, and whether it results in an act claim in the issued ID-JAG.\n\n### Context & Proposal\n\n- Section [4.3 ](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-identity-assertion-authz-grant-06#section-4.3) of the ID-JAG spec leaves the normative processing of `actor_token` and `act` claims to future extensions.\n\n- [ `draft-liu-oauth-delegation-chaining-00`](https://datatracker.ietf.org/doc/html/draft-liu-oauth-delegation-chaining-00) aims to fill this gap for multi-hop delegation scenarios. The draft focuses on the case where Agent A explicitly delegates to Agent B, including the cross-domain case.\n\n### References\n\n* **Draft:** https://datatracker.ietf.org/doc/html/draft-liu-oauth-delegation-chaining-00",
       "createdAt": "2026-11-18T22:31:04Z",
-      "updatedAt": "2026-11-18T22:32:52Z",
+      "updatedAt": "2026-12-15T01:58:20Z",
       "closedAt": null,
-      "comments": []
+      "comments": [
+        {
+          "author": "VoiceScapee",
+          "authorAssociation": "NONE",
+          "body": "Voicescape no VCs no server signing key: multi-hop human-agent-agent receipt who acted, no authority expansion. Act chain preserved, scope subset, expiry decreasing, refused vs could-not-evaluate. Identity continuity never widen scope.",
+          "createdAt": "2026-12-15T01:20:02Z",
+          "updatedAt": "2026-12-15T01:20:02Z"
+        },
+        {
+          "author": "bc-pi",
+          "authorAssociation": "COLLABORATOR",
+          "body": "<img width=\"941\" height=\"216\" alt=\"Screenshot 2026-12-14 at 6 56 48\u202fPM\" src=\"https://github.com/user-attachments/assets/5f3264e5-fa75-4550-b244-f0f0709ee3e0\" />\n\n@VoiceScapee I don't know what any of that means but I do know that it's completely unhelpful.  ",
+          "createdAt": "2026-12-15T01:58:20Z",
+          "updatedAt": "2026-12-15T01:58:20Z"
+        }
+      ]
     }
   ],
   "pulls": [
