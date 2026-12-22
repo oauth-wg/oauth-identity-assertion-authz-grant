@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-17T00:02:32.041947+00:00",
+  "timestamp": "2026-12-22T00:02:38.846486+00:00",
   "repo": "oauth-wg/oauth-identity-assertion-authz-grant",
   "labels": [
     {
@@ -3792,6 +3792,22 @@
           "updatedAt": "2026-12-15T01:58:20Z"
         }
       ]
+    },
+    {
+      "number": 163,
+      "id": "I_kwDOKv5r-s8AAAABqvV7lg",
+      "title": "Unknown authorization_details types: reject or omit?",
+      "url": "https://github.com/oauth-wg/oauth-identity-assertion-authz-grant/issues/163",
+      "state": "OPEN",
+      "author": "mcguinness",
+      "authorAssociation": "COLLABORATOR",
+      "assignees": [],
+      "labels": [],
+      "body": "Sections 4.3.3 (IdP) and 4.4.1 (RAS) say to \"process each authorization detail object according to [RFC9396]\", and that the server \"MAY modify, filter, or omit authorization details based on policy\".\n\n[RFC 9396 Section 5](https://www.rfc-editor.org/rfc/rfc9396.html#section-5), which [Section 8](https://www.rfc-editor.org/rfc/rfc9396.html#section-8) applies to token requests, says \"The AS MUST refuse to process any unknown authorization details type or authorization details not conforming to the respective type definition\", with the error `invalid_authorization_details`.\n\nThe two readings give different results. Take a Token Exchange request with these parameters (others omitted):\n\n```\naudience=https://as.expenses.example\nscope=expenses.read\nauthorization_details=[{\"type\":\"expense_approval\",\"maximum_amount\":500}]\n```\n\nPolicy permits `expenses.read`, but the IdP does not recognize `expense_approval`. One IdP rejects the request with `invalid_authorization_details`. Another omits the detail, issues an ID-JAG with only `expenses.read`, and reports the change in the response's `authorization_details` (Section 4.3.4).\n\nThis is harder than in RFC 9396 alone. Section 4.3.3 says that details for another server \"have that server's meaning (Section 4.3), not the IdP's\", so an IdP may not know every type a RAS defines.\n\nQuestions:\n\n1. Does the permission to modify, filter, or omit apply only to details the server has validated?\n2. If so, must an IdP know a type's definition to grant it? Which error does it return otherwise? Section 4.3.4.3 does not list `invalid_authorization_details`.\n3. At redemption, the RAS defines the types, so an unknown type means the IdP granted something the RAS does not support. Should the RAS reject the ID-JAG, and with `invalid_grant` or `invalid_authorization_details`?\n\n**Proposal:** validation comes before policy. A server rejects the objects RFC 9396 Section 5 lists (unknown types, unknown fields, wrong field types, invalid values, missing required fields). The permission to modify, filter, or omit applies only to recognized, valid objects. An IdP never passes through a type it cannot evaluate. Name the error code at issuance and at redemption.\n\nProfiles that defer grant processing to Section 4.3.3, such as draft-mcguinness-oauth-id-continuation-assertion, inherit whichever answer this draft gives.\n",
+      "createdAt": "2026-12-21T18:06:59Z",
+      "updatedAt": "2026-12-21T18:06:59Z",
+      "closedAt": null,
+      "comments": []
     }
   ],
   "pulls": [
