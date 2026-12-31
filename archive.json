@@ -1,6 +1,6 @@
 {
   "magic": "E!vIA5L86J2I",
-  "timestamp": "2026-12-29T00:02:24.122256+00:00",
+  "timestamp": "2026-12-31T00:02:27.194634+00:00",
   "repo": "oauth-wg/oauth-identity-assertion-authz-grant",
   "labels": [
     {
@@ -3334,7 +3334,7 @@
       "labels": [],
       "body": "The id-jag claim may eliminate scope or have empty scope parameter, what does it mean: The client did not ask for scope in the request to IdP, or the IdP did not have any scopes configured in policy(or it does not support scope enforcement), or the scopes the client asked for are not configured in IdP. This leads to ambiguity for RAS about how to interpret an empty scope parameter.\n\nSimilarly, an RAS may ignore scope claim in id-jag by policy, and require scope parameter in AT request. I think that case needs to be talked about in the spec , and this RAS behavior/stance should be added to the id-jag related well-known metadata for the RAS.\n\n\n",
       "createdAt": "2026-08-26T14:46:58Z",
-      "updatedAt": "2026-12-28T19:04:05Z",
+      "updatedAt": "2026-12-29T08:53:20Z",
       "closedAt": null,
       "comments": [
         {
@@ -3357,6 +3357,13 @@
           "body": "I ran into this with Okta as the IdP. I ran the requests below on December 28. I've changed the identifiers and left out \"email\", \"act\" and \"sub_profile\".\n\nFirst, the client asks Okta for an ID-JAG and doesn't send \"scope\". The ID-JAG has no \"scope\" claim:\n\n```json\n{\n  \"iss\": \"https://acme.okta.example\",\n  \"aud\": \"https://mcp.example.com/api/auth\",\n  \"resource\": \"https://mcp.example.com/mcp\",\n  \"sub\": \"00u1abcd\",\n  \"client_id\": \"agent-client\",\n  \"jti\": \"IDAAG.9U6x\",\n  \"iat\": 1798480830,\n  \"exp\": 1798481130\n}\n```\n\nThe client then sends that ID-JAG to our server, an ID-JAG receiver, which refuses it. Adding scope=\"read\" to the request to our server doesn't change the answer:\n\n```json\n{ \"error\": \"invalid_scope\" }\n```\n\nIt's the same if the client sends Okta an empty scope=\"\". Okta still issues an ID-JAG with no scope claim, and our server refuses that one too, with the same invalid_scope.\n\nNext, the client asks Okta for scope=\"read\":\n\n```json\n{\n  \"iss\": \"https://acme.okta.example\",\n  \"aud\": \"https://mcp.example.com/api/auth\",\n  \"resource\": \"https://mcp.example.com/mcp\",\n  \"sub\": \"00u1abcd\",\n  \"client_id\": \"agent-client\",\n  \"jti\": \"IDAAG.oU0Y\",\n  \"iat\": 1798480832,\n  \"exp\": 1798481132,\n  \"scope\": \"read\"\n}\n```\n\nOur server accepts this one, and the token response has\n\n```json\n{ \"scope\": \"read\" }\n```\n\nLast, the client gets another ID-JAG with \"scope\": \"read\", but asks our server for scope=\"read write\" when it redeems it. It only gets \"read\":\n\n```json\n{ \"scope\": \"read\" }\n```\n\nWe refuse the first ID-JAG because section 4.3.3 says the IdP must include the granted values, \"if any\", so we took a missing \"scope\" to mean nothing was granted. But in this case the client just never asked, and the ID-JAG doesn't tell us that. Claude Code 2.1.319 didn't ask for a scope either when we tried it in November. It still had experimental support for this flow then (removed in 2.1.352).\n\nThe Resource AS tests proposed for MCP conformance (https://github.com/modelcontextprotocol/conformance/pull/490) read the draft differently and expect an ID-JAG with no \"scope\" to be accepted.\n\nWe don't fall back to the \"scope\" in the access token request because of the problem @dlozlla described. I think the draft should say that the requested \"scope\" can only narrow what the ID-JAG has.\n\nI'm not sure about using an empty string to mean \"no scope granted\", as @dlozlla suggested. The \"scope\" syntax in RFC 6749 section 3.3 needs at least one value, and the draft points to that section for the claim, so it would have to allow the empty string explicitly.\n\nSection 4.4.1 already says what a server may do when \"resource\" is missing. Could \"scope\" get a similar sentence for when the ID-JAG has none?\n",
           "createdAt": "2026-12-28T19:04:05Z",
           "updatedAt": "2026-12-28T19:04:05Z"
+        },
+        {
+          "author": "ilja-radusch",
+          "authorAssociation": "NONE",
+          "body": "Data point from a second receiver: our Resource AS does the same. An ID-JAG with no `scope` (absent or empty) gets `invalid_scope`, with a description that says the assertion has no scope claim, so the client knows to ask its IdP for one. A refused ID-JAG is not marked as used.\n\nWe never read `scope` from the access token request, for the reason @dlozlla gave. I agree that the draft should say a requested `scope` can only narrow what the ID-JAG has.\n\n+1 for a sentence in section 4.4.1. For example: \"If the ID-JAG has no `scope` claim, the Resource Authorization Server MAY reject the request with `invalid_scope` or MAY apply a default scope from its own policy. It MUST NOT grant scopes based only on the `scope` parameter of the access token request.\"\n\nThat would allow both behaviours and close the escalation path.\n",
+          "createdAt": "2026-12-29T08:53:20Z",
+          "updatedAt": "2026-12-29T08:53:20Z"
         }
       ]
     },
